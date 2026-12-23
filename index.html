@@ -1,0 +1,983 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My ToDo List</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 25px 15px;
+  min-height: 100vh;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  color: #174b38;
+  background:
+    radial-gradient(circle at 15% 20%, #fff, transparent 20%),
+    radial-gradient(circle at 85% 75%, #b5d9ad, transparent 25%),
+    linear-gradient(135deg, #d8efd9, #f4f8e9, #a9d4b0);
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+header h1 {
+  font-size: 32px;
+  color: #205d40;
+  margin: 0;
+}
+
+header p { color: #52745c; }
+
+.app-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  max-width: 1150px;
+  margin: auto;
+  align-items: start;
+}
+
+.panel {
+  background: rgba(255,255,255,.92);
+  border: 2px solid white;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 8px 25px rgba(30,90,50,.13);
+}
+
+.todo-panel {
+  grid-row: span 2;
+}
+
+h2 {
+  color: #205d40;
+  font-size: 23px;
+  margin-top: 0;
+}
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ToDo入力 */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 155px auto;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+input { font: inherit; }
+
+input[type="text"],
+input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 2px solid #c8d8ce;
+  border-radius: 10px;
+  background: white;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  background: #357a50;
+  color: white;
+}
+
+button:hover { background: #225d3c; }
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #e1ad39;
+  outline-offset: 2px;
+}
+
+/* 期限表示 */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 15px;
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.overdue { background: #ffe0e0; color: #b42318; }
+.today { background: #ffe9c2; color: #9a4d00; }
+.soon { background: #fff4bd; color: #806000; }
+.normal { background: #dcefe0; color: #21613b; }
+.completed { background: #e5e9e6; color: #65736a; }
+
+.task-group {
+  margin: 13px 0;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #f5faf5;
+  border: 1px solid #e0ebe3;
+}
+
+.task-group h3 {
+  margin: 0;
+  padding: 10px 14px;
+  background: #dceee0;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 12px;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 12px 5px;
+  border-bottom: 1px solid #e4eae5;
+}
+
+.task:last-child { border-bottom: none; }
+
+.task input {
+  width: 19px;
+  height: 19px;
+  accent-color: #16834e;
+}
+
+.task-text {
+  flex: 1;
+  min-width: 90px;
+  overflow-wrap: anywhere;
+}
+
+.task.done .task-text {
+  text-decoration: line-through;
+  color: #829087;
+}
+
+.task-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.delete-btn {
+  background: #edf1ee;
+  color: #3d5146;
+  border: 1px solid #cbd6ce;
+  padding: 7px 10px;
+}
+
+.summary {
+  margin-top: 20px;
+  font-weight: bold;
+}
+
+.empty {
+  text-align: center;
+  color: #66766b;
+  padding: 20px;
+}
+
+/* すごろく */
+.sugoroku {
+  text-align: center;
+  background: #fffdf3;
+}
+
+.sugoroku h2 {
+  margin-bottom: 5px;
+}
+
+.game-description {
+  font-size: 13px;
+  color: #65766a;
+  margin-top: 0;
+}
+
+.roll-info {
+  background: #e6f3e5;
+  border-radius: 12px;
+  padding: 10px;
+  margin: 12px 0;
+  font-weight: bold;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin: 15px 0;
+}
+
+.cell {
+  aspect-ratio: 1;
+  border-radius: 9px;
+  border: 1px solid #c9d9c9;
+  background: #edf6e9;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 11px;
+  font-weight: bold;
+  color: #45634a;
+  position: relative;
+}
+
+.cell:nth-child(3n) {
+  background: #fff2d1;
+}
+
+.cell.goal {
+  background: #f9d9a9;
+  color: #814b14;
+}
+
+.cell.current {
+  border: 3px solid #247b49;
+  background: #c5ebc7;
+  color: #174b38;
+}
+
+.cell .number {
+  font-size: 11px;
+}
+
+.cell .player {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.dice-area {
+  background: white;
+  border: 2px solid #d7e6d7;
+  border-radius: 15px;
+  padding: 12px;
+}
+
+.dice {
+  font-size: 48px;
+  min-height: 58px;
+  line-height: 1.2;
+}
+
+.dice-result {
+  min-height: 24px;
+  font-weight: bold;
+  margin: 5px 0 10px;
+}
+
+.roll-button {
+  width: 100%;
+  font-size: 16px;
+  padding: 12px;
+  background: #d18b36;
+}
+
+.roll-button:hover { background: #ae6e22; }
+
+.roll-button:disabled {
+  background: #aab5ab;
+  cursor: not-allowed;
+}
+
+.position-text {
+  margin: 10px 0 0;
+  font-weight: bold;
+}
+
+/* じゃんけん */
+.game-panel { text-align: center; }
+
+.subtitle {
+  color: #52745c;
+  font-weight: bold;
+}
+
+.hands {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 15px 0;
+}
+
+.hand { font-size: 50px; }
+
+.vs {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.cat {
+  width: 140px;
+  max-width: 60%;
+  display: block;
+  margin: 8px auto 15px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.choice {
+  background: #f3faf4;
+  color: #174b38;
+  border: 2px solid #c7dbce;
+}
+
+.choice span {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 5px;
+}
+
+.result {
+  min-height: 45px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #d2e0d6;
+  border-radius: 12px;
+  padding: 9px;
+  font-weight: bold;
+  background: white;
+}
+
+.score {
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fff5d9;
+  line-height: 1.8;
+  font-weight: bold;
+}
+
+.reset {
+  background: #71877a;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .app-layout { grid-template-columns: 1fr; }
+  .todo-panel { grid-row: auto; }
+
+  .form-row {
+    grid-template-columns: 1fr 140px;
+  }
+
+  .form-row button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 390px) {
+  .form-row { grid-template-columns: 1fr; }
+  .form-row button { grid-column: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>My ToDo List</h1>
+  <p>毎日の予定を楽しく管理しよう！</p>
+</header>
+
+<main class="app-layout">
+
+  <!-- ToDoリスト -->
+  <section class="panel todo-panel">
+    <h2>ToDoリスト</h2>
+
+    <form id="todo-form" class="form-row">
+      <input id="todo-input" type="text"
+        placeholder="やることを入力"
+        maxlength="120"
+        aria-label="やること">
+
+      <input id="todo-date" type="date"
+        aria-label="期限の日付">
+
+      <button type="submit">追加</button>
+    </form>
+
+    <div class="legend">
+      <span class="badge overdue">期限切れ</span>
+      <span class="badge today">今日まで</span>
+      <span class="badge soon">あと3日以内</span>
+      <span class="badge normal">余裕あり</span>
+    </div>
+
+    <div id="todo-list" aria-live="polite"></div>
+
+    <p class="summary" id="summary"></p>
+  </section>
+
+  <!-- 右側の機能 -->
+  <div class="right-column">
+
+    <!-- すごろく -->
+    <section class="panel sugoroku">
+      <h2>すごろく</h2>
+      <p class="game-description">
+        ToDoを達成してゴールを目指そう！
+      </p>
+
+      <div class="roll-info">
+        達成したToDo：<span id="completed-count">0</span>個<br>
+        振れる回数：<span id="available-rolls">0</span>回
+      </div>
+
+      <div class="board" id="board"></div>
+
+      <div class="dice-area">
+        <div class="dice" id="dice">🎲</div>
+        <div class="dice-result" id="dice-result">
+          サイコロを振ろう！
+        </div>
+        <button class="roll-button" id="roll-button">
+          サイコロを振る
+        </button>
+      </div>
+
+      <p class="position-text" id="position-text">
+        現在：スタート
+      </p>
+    </section>
+
+    <!-- じゃんけん -->
+    <section class="panel game-panel">
+      <h2>じゃんけん</h2>
+      <p class="subtitle">マンチカンと勝負しよう！</p>
+
+      <div class="hands" aria-live="polite">
+        <div>
+          <div class="hand" id="your-hand">？</div>
+          <small>あなた</small>
+        </div>
+
+        <div class="vs">VS</div>
+
+        <div>
+          <div class="hand" id="cat-hand">？</div>
+          <small>マンチカン</small>
+        </div>
+      </div>
+
+      <svg class="cat" viewBox="0 0 180 150"
+        role="img" aria-label="茶白のマンチカン">
+
+        <path d="M37 65 L31 18 Q30 8 43 18 L68 39
+        Q90 30 112 39 L137 17 Q150 8 149 22
+        L144 69 Q157 91 145 119 Q130 143 91 143
+        Q49 143 35 119 Q23 91 37 65Z"
+        fill="#e7ad70" stroke="#875331" stroke-width="4"/>
+
+        <path d="M42 48 L40 25 L61 44
+        M119 44 L141 24 L137 51"
+        fill="#f6c6b2" stroke="#875331" stroke-width="3"/>
+
+        <ellipse cx="65" cy="82" rx="9" ry="12" fill="#33291f"/>
+        <ellipse cx="115" cy="82" rx="9" ry="12" fill="#33291f"/>
+        <circle cx="68" cy="78" r="3" fill="white"/>
+        <circle cx="118" cy="78" r="3" fill="white"/>
+
+        <path d="M84 98 Q90 91 96 98 Q90 106 84 98Z"
+        fill="#d77f83"/>
+
+        <path d="M90 105 Q83 114 75 108
+        M90 105 Q97 114 105 108"
+        fill="none" stroke="#875331"
+        stroke-width="3" stroke-linecap="round"/>
+
+        <ellipse cx="90" cy="126" rx="35" ry="14" fill="#fff3df"/>
+
+        <path d="M54 132 L54 143 M72 132 L72 143
+        M108 132 L108 143 M126 132 L126 143"
+        stroke="#875331" stroke-width="5"
+        stroke-linecap="round"/>
+
+        <path d="M40 100 L12 94 M42 109 L13 112
+        M140 100 L168 94 M138 109 L167 112"
+        stroke="#875331" stroke-width="2"
+        stroke-linecap="round"/>
+      </svg>
+
+      <div class="choices">
+        <button class="choice" data-hand="0">
+          <span>✊</span>グー
+        </button>
+        <button class="choice" data-hand="1">
+          <span>✌</span>チョキ
+        </button>
+        <button class="choice" data-hand="2">
+          <span>✋</span>パー
+        </button>
+      </div>
+
+      <div class="result" id="result" aria-live="polite">
+        じゃんけんを始めよう！
+      </div>
+
+      <div class="score">
+        勝ち：<span id="wins">0</span>回<br>
+        負け：<span id="losses">0</span>回<br>
+        あいこ：<span id="draws">0</span>回
+      </div>
+
+      <button class="reset" id="reset-score">
+        スコアをリセット
+      </button>
+    </section>
+
+  </div>
+</main>
+
+<script>
+"use strict";
+
+/* =========================
+   ToDoリスト
+========================= */
+
+const dateInput = document.getElementById("todo-date");
+const input = document.getElementById("todo-input");
+const form = document.getElementById("todo-form");
+const listArea = document.getElementById("todo-list");
+const summary = document.getElementById("summary");
+
+function getToday() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function toDateString(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+dateInput.value = toDateString(getToday());
+
+let todos = [];
+
+try {
+  const saved = localStorage.getItem("myTodos");
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(parsed)) {
+      todos = parsed.filter(item =>
+        item &&
+        typeof item.text === "string" &&
+        typeof item.date === "string" &&
+        typeof item.done === "boolean"
+      );
+    }
+  }
+} catch (error) {
+  console.warn("ToDoを読み込めませんでした。", error);
+}
+
+function saveTodos() {
+  try {
+    localStorage.setItem("myTodos", JSON.stringify(todos));
+  } catch (error) {
+    console.warn("ToDoを保存できませんでした。", error);
+  }
+}
+
+function formatDate(dateString) {
+  if (!dateString) return "期限なし";
+  const parts = dateString.split("-");
+  return `期限：${Number(parts[0])}年${Number(parts[1])}月${Number(parts[2])}日`;
+}
+
+function getDaysLeft(dateString) {
+  if (!dateString) return null;
+
+  const parts = dateString.split("-").map(Number);
+  const deadline = new Date(parts[0], parts[1] - 1, parts[2]);
+
+  return Math.round(
+    (deadline - getToday()) / 86400000
+  );
+}
+
+function getDeadlineStatus(todo) {
+  if (todo.done) {
+    return { label: "完了", className: "completed" };
+  }
+
+  if (!todo.date) {
+    return { label: "期限なし", className: "normal" };
+  }
+
+  const days = getDaysLeft(todo.date);
+
+  if (days < 0) {
+    return {
+      label: `期限切れ ${Math.abs(days)}日`,
+      className: "overdue"
+    };
+  }
+
+  if (days === 0) {
+    return { label: "今日まで", className: "today" };
+  }
+
+  if (days <= 3) {
+    return {
+      label: `あと${days}日`,
+      className: "soon"
+    };
+  }
+
+  return {
+    label: `あと${days}日`,
+    className: "normal"
+  };
+}
+
+function renderTodos() {
+  listArea.replaceChildren();
+
+  const sorted = [...todos].sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    if (!a.date && !b.date) return 0;
+    if (!a.date) return 1;
+    if (!b.date) return -1;
+    return a.date.localeCompare(b.date);
+  });
+
+  if (sorted.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "ToDoはまだありません。";
+    listArea.appendChild(empty);
+  } else {
+    const groups = new Map();
+
+    sorted.forEach(todo => {
+      const key = todo.date || "";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(todo);
+    });
+
+    for (const [date, items] of groups) {
+      const group = document.createElement("section");
+      group.className = "task-group";
+
+      const heading = document.createElement("h3");
+      heading.textContent = formatDate(date);
+      group.appendChild(heading);
+
+      const ul = document.createElement("ul");
+      ul.className = "task-list";
+
+      items.forEach(todo => {
+        const li = document.createElement("li");
+        li.className = "task";
+
+        if (todo.done) li.classList.add("done");
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = todo.done;
+        check.setAttribute("aria-label", todo.text + "を完了にする");
+
+        check.addEventListener("change", () => {
+          todo.done = check.checked;
+          saveTodos();
+          renderTodos();
+          updateSugoroku();
+        });
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+        text.textContent = todo.text;
+
+        const status = getDeadlineStatus(todo);
+        const info = document.createElement("div");
+        info.className = "task-info";
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${status.className}`;
+        badge.textContent = status.label;
+        info.appendChild(badge);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-btn";
+        del.textContent = "削除";
+
+        del.addEventListener("click", () => {
+          todos = todos.filter(item => item.id !== todo.id);
+          saveTodos();
+          renderTodos();
+          updateSugoroku();
+        });
+
+        li.append(check, text, info, del);
+        ul.appendChild(li);
+      });
+
+      group.appendChild(ul);
+      listArea.appendChild(group);
+    }
+  }
+
+  const remaining = todos.filter(todo => !todo.done).length;
+  summary.textContent =
+    `残り ${remaining} 件（全部で ${todos.length} 件）`;
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const text = input.value.trim();
+  if (!text) {
+    input.focus();
+    return;
+  }
+
+  todos.push({
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    text,
+    date: dateInput.value,
+    done: false
+  });
+
+  saveTodos();
+  renderTodos();
+  updateSugoroku();
+
+  input.value = "";
+  input.focus();
+});
+
+
+/* =========================
+   すごろく
+========================= */
+
+const GOAL = 20;
+let position = 0;
+let rollsUsed = 0;
+
+// すごろくの進行状況を読み込む
+try {
+  const savedGame = JSON.parse(
+    localStorage.getItem("mySugoroku") || "{}"
+  );
+
+  position = Number.isInteger(savedGame.position)
+    ? Math.max(0, Math.min(GOAL, savedGame.position))
+    : 0;
+
+  rollsUsed = Number.isInteger(savedGame.rollsUsed)
+    ? Math.max(0, savedGame.rollsUsed)
+    : 0;
+} catch (error) {
+  console.warn("すごろくを読み込めませんでした。");
+}
+
+function saveSugoroku() {
+  try {
+    localStorage.setItem("mySugoroku", JSON.stringify({
+      position,
+      rollsUsed
+    }));
+  } catch (error) {
+    console.warn("すごろくを保存できませんでした。");
+  }
+}
+
+function getCompletedCount() {
+  return todos.filter(todo => todo.done).length;
+}
+
+function getAvailableRolls() {
+  return Math.max(0, getCompletedCount() - rollsUsed);
+}
+
+// 盤面を作る
+function renderBoard() {
+  const board = document.getElementById("board");
+  board.replaceChildren();
+
+  for (let i = 0; i <= GOAL; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+
+    if (i === GOAL) cell.classList.add("goal");
+    if (i === position) cell.classList.add("current");
+
+    const number = document.createElement("span");
+    number.className = "number";
+    number.textContent = i === 0 ? "START" :
+      i === GOAL ? "GOAL" : `${i}マス`;
+
+    cell.appendChild(number);
+
+    if (i === position) {
+      const player = document.createElement("span");
+      player.className = "player";
+      player.textContent = "●";
+      cell.appendChild(player);
+    }
+
+    board.appendChild(cell);
+  }
+}
+
+// すごろくの表示を更新
+function updateSugoroku() {
+  const completed = getCompletedCount();
+  const available = getAvailableRolls();
+
+  document.getElementById("completed-count").textContent = completed;
+  document.getElementById("available-rolls").textContent = available;
+
+  const button = document.getElementById("roll-button");
+
+  button.disabled = available <= 0 || position >= GOAL;
+
+  if (position >= GOAL) {
+    button.textContent = "ゴールしました！";
+    document.getElementById("position-text").textContent =
+      "ゴール！おめでとう！";
+  } else {
+    button.textContent = "サイコロを振る";
+    document.getElementById("position-text").textContent =
+      `現在：${position === 0 ? "スタート" : position + "マス目"}`;
+  }
+
+  renderBoard();
+}
+
+// サイコロの目
+const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+document.getElementById("roll-button")
+  .addEventListener("click", () => {
+
+    if (getAvailableRolls() <= 0 || position >= GOAL) return;
+
+    // サイコロを振る
+    const dice = Math.floor(Math.random() * 6) + 1;
+
+    rollsUsed++;
+
+    document.getElementById("dice").textContent = diceFaces[dice - 1];
+
+    const before = position;
+    position = Math.min(GOAL, position + dice);
+
+    let message = `${dice}が出た！ ${before}から${position}へ進んだ！`;
+
+    if (position >= GOAL) {
+      message = `ゴール！おめでとう！`;
+    } else if (before + dice > GOAL) {
+      message = `ゴールまであと少し！`;
+    }
+
+    document.getElementById("dice-result").textContent = message;
+
+    saveSugoroku();
+    updateSugoroku();
+  });
+
+updateSugoroku();
+
+
+/* =========================
+   じゃんけん
+========================= */
+
+const hands = ["✊", "✌", "✋"];
+const names = ["グー", "チョキ", "パー"];
+
+let wins = 0;
+let losses = 0;
+let draws = 0;
+
+function updateScore() {
+  document.getElementById("wins").textContent = wins;
+  document.getElementById("losses").textContent = losses;
+  document.getElementById("draws").textContent = draws;
+}
+
+document.querySelectorAll(".choice").forEach(button => {
+  button.addEventListener("click", () => {
+    const mine = Number(button.dataset.hand);
+    const cat = Math.floor(Math.random() * 3);
+
+    document.getElementById("your-hand").textContent = hands[mine];
+    document.getElementById("cat-hand").textContent = hands[cat];
+
+    let message;
+
+    if (mine === cat) {
+      draws++;
+      message = "あいこ！もう一回！";
+    } else if ((mine - cat + 3) % 3 === 2) {
+      wins++;
+      message = "あなたの勝ち！";
+    } else {
+      losses++;
+      message = "マンチカンの勝ち！";
+    }
+
+    document.getElementById("result").textContent =
+      `${message} あなた：${names[mine]} ／ マンチカン：${names[cat]}`;
+
+    updateScore();
+  });
+});
+
+document.getElementById("reset-score")
+  .addEventListener("click", () => {
+    wins = 0;
+    losses = 0;
+    draws = 0;
+    updateScore();
+
+    document.getElementById("result").textContent =
+      "スコアをリセットしました。";
+  });
+
+// 最初の画面
+renderTodos();
+updateSugoroku();
+
+</script>
+</body>
+</html>
